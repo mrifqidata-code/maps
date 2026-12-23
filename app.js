@@ -668,9 +668,27 @@ async function geocodeAddress(addr, center, manualQuery) {
 // ---------------------------------------------------------------- antrean geocoding
 
 function buildQueue() {
+  // Indeks fallback berdasarkan alamat bersih (center|cleanAddress) agar variasi penulisan kecil tidak di-geocode ulang.
+  const cleanIndex = new Map();
+  for (const [k, v] of cache) {
+    if (!v || v.status !== 'ok') continue;
+    const sep = k.indexOf('|');
+    if (sep < 0) continue;
+    const ck = `${k.slice(0, sep)}|${cleanAddress(k.slice(sep + 1)).toLowerCase()}`;
+    if (ck.length > sep + 4 && !cleanIndex.has(ck)) cleanIndex.set(ck, v);
+  }
   const pending = new Map();
   for (const m of state.members) {
-    if (!cache.has(m.key) && !pending.has(m.key)) pending.set(m.key, { key: m.key, addr: m.addr, center: m.center });
+    if (cache.has(m.key) || pending.has(m.key)) continue;
+    const ck = `${CENTERS[m.center] ? m.center : '*'}|${cleanAddress(m.addr).toLowerCase()}`;
+    const reused = ck.length > 5 ? cleanIndex.get(ck) : null;
+    if (reused) {
+      const copy = { ...reused, t: Date.now() };
+      cache.set(m.key, copy);
+      idb.put(m.key, copy);
+      continue;
+    }
+    pending.set(m.key, { key: m.key, addr: m.addr, center: m.center });
   }
   queue.items = [...pending.values()];
   prioritizeQueue();

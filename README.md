@@ -36,6 +36,10 @@ Catatan:
 - Jika pilihan **Siapa saja (Anyone)** tidak tersedia (dibatasi admin Google Workspace kantor), buat salinan sheet di akun Gmail pribadi lalu pasang script di salinan itu, atau tetap pakai link CSV di bawah.
 - Bila script diubah, buat versi baru: **Terapkan → Kelola deployment → Edit → Versi: Baru**. URL tetap sama.
 - Siapa pun yang memegang URL `/exec` bisa membaca data member. Perlakukan URL itu seperti password; jangan ditaruh di repo.
+- **Keamanan & konfigurasi opsional (Script Properties):** di editor Apps Script buka **Project Settings → Script Properties** untuk menambahkan:
+  - `API_TOKEN`: token rahasia opsional; bila diisi, tempel URL di tab Data sebagai `https://script.google.com/macros/s/…/exec?token=<API_TOKEN>`.
+  - `DATA_SHEET`, `KOMPETITOR_SHEET_ID`, `KOMPETITOR_FEED_ID`: override nama tab / ID sheet tanpa menaruhnya di kode.
+- `Code.gs` otomatis hanya mengirim kolom yang dibutuhkan app (kolom lain seperti no HP/pembayaran tidak dikirim ke browser), membaca `Competitor Analysis` langsung bila akun punya akses (fallback ke `Feed Kompetitor`), dan meng-update `Geocode Cache` secara parsial hanya pada baris yang berubah.
 
 ### Update script (versi dengan Centers & Kompetitor)
 

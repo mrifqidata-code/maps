@@ -21,7 +21,7 @@ const BULAN_PJG = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli
 const komp = {
   ready: false, outlets: [], base: [], motor: new Map(), routes: new Map(), regions: [], total: 0, meta: {},
   brands: [], listSrc: 'repo', listIssues: [], seeding: false,
-  feed: { log: [], sp: [], main: {}, status: {} },
+  feed: { log: [], sp: [], main: {}, status: {}, statusByCenter: {}, logNoDur: 0 },
   src: { state: 'none', at: null, msg: '' }, // none | live | err
 };
 const kstate = { month: '', dur: '6 bulan', mode: 'motor', radius: 5, shade: false, show: false, highlight: false, hiddenBrands: new Set() };
@@ -177,17 +177,22 @@ function buildFeed(rows) {
   const L = { t: ix('log_tanggal'), comp: ix('log_kompetitor'), dur: ix('log_durasi'), sesi: ix('log_sesi'), harga: ix('log_harga') };
   const S = { t: ix('sp_berlaku'), c: ix('sp_center'), p: ix('sp_paket'), dur: ix('sp_durasi'), sesi: ix('sp_sesi'), pitch: ix('sp_pitch'), bottom: ix('sp_bottom'), cross: ix('sp_crosspol') };
   const R = { c: ix('rg_center'), k: ix('rg_kompetitor') };
-  const P = { k: ix('pt_kompetitor'), s: ix('pt_status') };
+  const P = { c: ix('pt_center'), k: ix('pt_kompetitor'), s: ix('pt_status') };
   if (L.t < 0 || L.comp < 0 || S.t < 0) throw new Error('Kolom Feed Kompetitor tidak dikenali.');
   const first = body[0] || [];
   if ([L.t, S.t, R.c, P.k].some((i) => i >= 0 && /^#(REF|N\/A|ERROR|VALUE)/i.test(String(first[i] || '').trim()))) {
     throw new Error('Feed Kompetitor belum diizinkan menarik data. Buka sheet Feed Kompetitor, klik sel A2, lalu pilih "Izinkan akses".');
   }
   if ([L.t, S.t].some((i) => /^loading/i.test(String(first[i] || '').trim()))) throw new Error('Feed Kompetitor masih memuat data. Coba lagi sebentar.');
-  const log = []; const sp = []; const main = {}; const status = {};
+  const log = []; const sp = []; const main = {}; const status = {}; const statusByCenter = {};
+  let logNoDur = 0;
   for (const r of body) {
     const comp = String(r[L.comp] || '').trim(); const t = kParseDate(r[L.t]); const harga = kParseNum(r[L.harga]);
-    if (comp && t != null && harga) log.push({ t, comp: knorm(comp), compLabel: comp, dur: knorm(r[L.dur]), sesi: kParseNum(r[L.sesi]), harga });
+    if (comp && t != null && harga) {
+      const dur = knorm(r[L.dur]);
+      if (!dur) logNoDur++;
+      log.push({ t, comp: knorm(comp), compLabel: comp, dur, sesi: kParseNum(r[L.sesi]), harga });
+    }
     const st = kParseDate(r[S.t]); const sc = String(r[S.c] || '').trim().toUpperCase();
     if (st != null && sc) {
       sp.push({ t: st, center: sc, paket: String(r[S.p] || '').trim(), dur: knorm(r[S.dur]), sesi: kParseNum(r[S.sesi]),
@@ -196,9 +201,16 @@ function buildFeed(rows) {
     const rc = String(r[R.c] || '').trim().toUpperCase(); const rk = String(r[R.k] || '').trim();
     if (rc && rk) main[rc] = rk;
     const pk = String(r[P.k] || '').trim();
-    if (pk && P.s >= 0) status[knorm(pk)] = String(r[P.s] || '').trim();
+    if (pk && P.s >= 0) {
+      const stTxt = String(r[P.s] || '').trim();
+      if (stTxt) {
+        status[knorm(pk)] = stTxt;
+        const pc = P.c >= 0 ? String(r[P.c] || '').trim().toUpperCase() : '';
+        if (pc) statusByCenter[`${pc}|${knorm(pk)}`] = stTxt;
+      }
+    }
   }
-  return { log, sp, main, status };
+  return { log, sp, main, status, statusByCenter, logNoDur };
 }
 
 // Dipanggil app.js setelah respons Apps Script (action=all atau action=kompetitor).
@@ -234,7 +246,7 @@ async function refreshKompetitor(quiet) {
   komp.src = { ...komp.src, busy: true };
   renderKompetitor(selection());
   try {
-    const data = await cloudFetch(`${cloud.url}${cloud.url.includes('?') ? '&' : '?'}action=kompetitor`);
+    const data = await cloudFetch(`${cloud.url}${cloud.url.includes('?') ? '&' : '?'}action=kompetitor&fresh=1`);
     applyKompetitorFeed(data);
     if (!quiet) toast('Data kompetitor diperbarui');
   } catch (e) {
@@ -376,7 +388,8 @@ function outletPopup(o) {
   } else {
     pr += `<p style="margin:0" class="muted">${komp.src.state === 'live' ? 'Belum ada harga untuk paket ini.' : 'Harga tampil setelah Apps Script tersambung (tab Data).'}</p>`;
   }
-  const st = komp.feed.status[o.ckey] ? `<p class="muted" style="margin:6px 0 0">Status di sheet: ${esc(komp.feed.status[o.ckey])}</p>` : '';
+  const stVal = (c && komp.feed.statusByCenter[`${c}|${o.ckey}`]) || komp.feed.status[o.ckey];
+  const st = stVal ? `<p class="muted" style="margin:6px 0 0">Status di sheet: ${esc(stVal)}</p>` : '';
   const tr = o.trackedBy.length ? `<p style="margin:6px 0 0"><span class="ktag trk">Kompetitor utama ${esc(o.trackedBy.join(', '))}</span></p>` : '';
   const po = komp.lastCross && komp.lastCross.perOutlet.get(o.id);
   const mem = po ? `<p style="margin:6px 0 0"><b>${fmtInt(po.closer)}</b> member lebih dekat ke cabang ini daripada ke center Sparks-nya</p>` : '';
@@ -511,7 +524,7 @@ function renderKompSrc() {
     msg = 'Mengambil harga terbaru dari Google Sheet…';
   } else if (komp.src.state === 'live') {
     cls += ' ok';
-    msg = `Harga live dari Google Sheet · diambil ${t(komp.src.at)}`;
+    msg = `Harga live dari Google Sheet · diambil ${t(komp.src.at)}${komp.feed.logNoDur ? ` · ${komp.feed.logNoDur} baris Log Harga belum diisi durasi` : ''}`;
     acts = '<button type="button" class="btn sm" id="kRefresh">Muat ulang harga</button>';
   } else {
     cls += ' err';
