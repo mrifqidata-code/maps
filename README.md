@@ -146,4 +146,4 @@ Untuk mencoba secara lokal: `python3 -m http.server` lalu buka `http://localhost
 
 ## Library
 
-Disertakan di `vendor/` (tanpa CDN): Leaflet 1.9.4, Leaflet.markercluster 1.5.3, Leaflet.heat 0.2.0, PapaParse 5.4.1. Lisensi masing-masing ada di foldernya.
+Disertakan di `vendor/` (tanpa CDN): Leaflet 1.9.4, Leaflet.markercluster 1.5.3, Leaflet.heat 0.2.0, PapaParse 5.4.1, dan font Plus Jakarta Sans (variable `.woff2`, SIL OFL 1.1). Lisensi masing-masing ada di foldernya.
