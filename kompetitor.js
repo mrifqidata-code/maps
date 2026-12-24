@@ -431,10 +431,10 @@ function renderKompLayer() {
       for (const o of vis) {
         if (!(kmOf(o, code) <= kstate.radius)) continue;
         const pts = komp.routes.get(`${code}|${o.ckey}`);
-        if (pts) L.polyline(pts, { color: '#1c5cab', weight: 2.5, opacity: all ? 0.45 : 0.75, interactive: false }).addTo(layer);
+        if (pts) L.polyline(pts, { color: '#2563a6', weight: 2, opacity: all ? 0.35 : 0.55, dashArray: '5 5', interactive: false }).addTo(layer);
       }
     } else {
-      L.circle([c.lat, c.lon], { radius: kstate.radius * 1000, color: '#1c5cab', weight: 1.5, opacity: 0.8, fillColor: '#1c5cab', fillOpacity: 0.05, interactive: false }).addTo(layer);
+      L.circle([c.lat, c.lon], { radius: kstate.radius * 1000, color: '#2563a6', weight: 1.25, opacity: 0.55, fillColor: '#2563a6', fillOpacity: 0.04, interactive: false }).addTo(layer);
     }
   }
   for (const o of vis) {

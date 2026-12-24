@@ -987,7 +987,7 @@ function getMarker(m, g, x) {
   if (mk.options.fillColor !== color) mk.setStyle({ fillColor: color });
   // Sorot member yang lebih dekat ke cabang kompetitor daripada ke center-nya.
   const hi = !!(x && kstate.show && kstate.highlight && closerToKomp(x));
-  if (mk.options.hi !== hi) mk.setStyle(hi ? { hi, color: KOMP_COLOR, weight: 3, radius: 8 } : { hi, color: '#ffffff', weight: 2, radius: 7 });
+  if (mk.options.hi !== hi) mk.setStyle(hi ? { hi, color: KOMP_COLOR, weight: 2.2, radius: 7.5 } : { hi, color: '#ffffff', weight: 2, radius: 6.5 });
   return mk;
 }
 

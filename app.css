@@ -467,22 +467,35 @@ details.alt summary { cursor: pointer; font-weight: 600; font-size: 13.5px; colo
   transition: background 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
 }
 .toggle-btn:hover { background: var(--surface-2); color: var(--ink); }
-.toggle-btn[aria-pressed="true"] { background: var(--comp-soft); color: var(--comp-ink); border-color: rgba(200, 82, 59, 0.42); }
-.omark-mini { width: 8px; height: 8px; background: var(--comp); transform: rotate(45deg); border-radius: 2px; display: inline-block; }
+.toggle-btn[aria-pressed="true"] { background: var(--comp-soft); color: var(--comp-ink); border-color: rgba(200, 82, 59, 0.36); }
+.omark-mini { width: 9px; height: 9px; background: var(--comp); border-radius: 3px; display: inline-block; }
 @media (max-width: 600px) { .map-tools { width: 100%; } .map-tools .toggle-btn { flex: 1; justify-content: center; } }
 
-.omark { position: relative; width: 16px; height: 16px; }
+/* Calm rounded-square (squircle) competitor markers — zero jagged diagonals */
+.omark { position: relative; width: 16px; height: 16px; transition: transform 140ms var(--ease); }
+.omark:hover { transform: scale(1.14); z-index: 900 !important; }
 .omark i {
-  position: absolute; inset: 3px; background: #8c98a8; transform: rotate(45deg);
-  border-radius: 2px; border: 1.5px solid #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+  position: absolute; inset: 2.5px;
+  background: color-mix(in srgb, var(--bc, var(--comp)) 26%, var(--surface));
+  border-radius: 3.5px; border: 2px solid var(--bc, var(--comp));
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
 }
-.omark.hit i { background: var(--bc, var(--comp)); inset: 1px; }
-.omark.trk i { box-shadow: 0 0 0 3px rgba(200, 82, 59, 0.28), 0 1px 3px rgba(15, 23, 42, 0.28); }
+.omark.hit i {
+  inset: 1.5px; background: var(--bc, var(--comp)); border-radius: 4.5px;
+  border: 1.5px solid #fff; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.24);
+}
+.omark.trk i {
+  inset: 1px; border-radius: 5px;
+  box-shadow: 0 0 0 3px rgba(200, 82, 59, 0.22), 0 2px 5px rgba(15, 23, 42, 0.24);
+}
+/* Clean surface price pill (Airbnb/Maps style) instead of loud solid-red blocks */
 .opill {
-  position: absolute; left: 50%; bottom: 17px; transform: translateX(-50%); white-space: nowrap;
-  background: var(--bc, var(--comp)); color: #fff; font-size: 10.5px; font-weight: 700;
-  padding: 2px 6px; border-radius: 6px; border: 1.5px solid #fff;
-  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.22); font-variant-numeric: tabular-nums;
+  position: absolute; left: 50%; bottom: 19px; transform: translateX(-50%); white-space: nowrap;
+  background: var(--surface); color: var(--ink); font-size: 10.5px; font-weight: 700;
+  padding: 2px 7px; border-radius: 999px;
+  border: 1.5px solid var(--bc, var(--comp));
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16); font-variant-numeric: tabular-nums;
+  line-height: 1.3;
 }
 
 .ksrc {
@@ -509,8 +522,8 @@ details.alt summary { cursor: pointer; font-weight: 600; font-size: 13.5px; colo
 .kcontrols select { width: auto; min-width: 150px; }
 .kcontrols .check { font-weight: 600; color: var(--ink-2); cursor: pointer; }
 .kcontrols .check input { width: 17px; height: 17px; accent-color: var(--accent); }
-.bdot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; transform: rotate(45deg); background: var(--c); margin-right: 6px; }
-.legend .row .sw.dia { border-radius: 2px; transform: rotate(45deg); }
+.bdot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; background: var(--c); margin-right: 6px; }
+.legend .row .sw.dia { border-radius: 3px; }
 
 .khead h2 { font-size: 16.5px; }
 .khead p { margin: 2px 0 12px; font-size: 13px; }
@@ -536,8 +549,8 @@ details.alt summary { cursor: pointer; font-weight: 600; font-size: 13.5px; colo
 .olist li { border-top: 1px solid var(--border); }
 .olist button { width: 100%; text-align: left; display: grid; grid-template-columns: auto 1fr auto; gap: 2px 8px; align-items: baseline; padding: 10px 4px; border: 0; background: none; cursor: pointer; }
 .olist button:hover { background: var(--surface-2); }
-.olist .odot { width: 9px; height: 9px; background: var(--c, var(--comp)); transform: rotate(45deg); border-radius: 2px; }
-.olist .odot.trk { box-shadow: 0 0 0 3px rgba(200, 82, 59, 0.25); }
+.olist .odot { width: 9px; height: 9px; background: var(--c, var(--comp)); border-radius: 3px; }
+.olist .odot.trk { box-shadow: 0 0 0 3px rgba(200, 82, 59, 0.22); }
 .olist .nm { font-weight: 600; }
 .olist .km { font-weight: 700; font-variant-numeric: tabular-nums; }
 .olist .meta { grid-column: 2 / -1; font-size: 12.5px; color: var(--ink-2); }
