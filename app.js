@@ -20,7 +20,7 @@ const DEFAULT_CENTERS = [
   { code: 'TMP', name: 'Taman Palem', lat: -6.124072093581825, lon: 106.70609238967546,
     addr: 'Jl. Palem Raja Barat No.10, Pegadungan, Kalideres, Jakarta Barat 11830' },
 ];
-const CENTER_COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#4a3aa7', '#e34948'];
+const CENTER_COLORS = ['#2c6fb8', '#c86a43', '#279170', '#c48d24', '#bd648a', '#3a7d44', '#5c52a3', '#b84a48'];
 const CENTERS = {}; // kode -> {code, name, lat, lon, addr, color}
 
 // Mengganti daftar center. Mengembalikan true bila isinya berubah.
@@ -52,9 +52,9 @@ function setCenters(list) {
   }
   return changed;
 }
-const OTHER_COLOR = '#898781';
-const MONTH_COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300',
-  '#4a3aa7', '#e34948', '#0f9fb5', '#8c564b', '#b5179e', '#5b6b00'];
+const OTHER_COLOR = '#8592a2';
+const MONTH_COLORS = ['#3b7bc2', '#c96f4a', '#2e9373', '#c6922c', '#b96a8e', '#468450',
+  '#635aa8', '#bf5552', '#2b8fa3', '#8c6756', '#9b5990', '#697a33'];
 const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
 const NOMINATIM = 'https://nominatim.openstreetmap.org';
@@ -846,8 +846,8 @@ let ringLayer;
 let regionLayer;
 let highlightLayer;
 let regionBreaks = [];
-const REGION_COLORS = ['#b7d3f6', '#6da7ec', '#2a78d6', '#1c5cab', '#0d366b'];
-const OVERLAP_COLOR = '#f06292'; // kelurahan yang juga dihuni member center lain
+const REGION_COLORS = ['#d4e4f5', '#9ec1e8', '#5f95d4', '#2e69ad', '#1b4475'];
+const OVERLAP_COLOR = '#c96c8e'; // kelurahan yang juga dihuni member center lain
 let regionOverlapCount = 0;
 
 // Jumlah member per center di tiap kelurahan (semua center, tanpa filter) untuk mendeteksi irisan.
@@ -866,6 +866,26 @@ function centersPerKel() {
 }
 const markers = new Map(); // member id -> circleMarker (dipakai ulang antar-render)
 
+function isDarkTheme() {
+  const t = document.documentElement.dataset.theme;
+  if (t === 'dark') return true;
+  if (t === 'light') return false;
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+function initTheme() {
+  const saved = store.get('theme');
+  if (saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved;
+  const btn = $('#btnTheme');
+  if (btn) {
+    btn.addEventListener('click', () => {
+      const next = isDarkTheme() ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      store.set('theme', next);
+    });
+  }
+}
+
 function initMap() {
   map = L.map('map', { preferCanvas: true, zoomControl: true, attributionControl: true });
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -879,9 +899,13 @@ function initMap() {
     spiderfyOnMaxZoom: true,
     iconCreateFunction(cluster) {
       const n = cluster.getChildCount();
-      const size = n < 10 ? 32 : n < 100 ? 38 : n < 1000 ? 46 : 54;
-      return L.divIcon({ html: `<div class="cluster" style="width:${size}px;height:${size}px">${fmtInt(n)}</div>`,
-        className: '', iconSize: [size, size] });
+      const size = n < 10 ? 30 : n < 100 ? 36 : n < 1000 ? 44 : 52;
+      const bg = n < 15 ? 'rgba(59, 123, 194, 0.86)' : n < 60 ? 'rgba(37, 99, 166, 0.90)' : 'rgba(26, 65, 114, 0.94)';
+      const ring = n < 15 ? 'rgba(59, 123, 194, 0.16)' : 'rgba(37, 99, 166, 0.20)';
+      return L.divIcon({
+        html: `<div class="cluster" style="width:${size}px;height:${size}px;--cl-bg:${bg};--cl-ring:${ring}">${fmtInt(n)}</div>`,
+        className: '', iconSize: [size, size],
+      });
     },
   });
   pinLayer = L.layerGroup();
@@ -1847,6 +1871,7 @@ function selectCenter(code) {
 // ---------------------------------------------------------------- start
 
 async function main() {
+  initTheme();
   setGeoMode(store.get('geoProvider'));
   $('#selProvider').value = geo.mode;
   let storedCenters = null;

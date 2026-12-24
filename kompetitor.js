@@ -13,8 +13,8 @@ const KOMP_DURS = ['3 bulan', '6 bulan', '12 bulan'];
 const KOMP_MODES = { motor: 'Tempuh motor', lurus: 'Garis lurus' };
 const KOMP_RADII = [3, 5, 10];
 const KOMP_RENAME = { 'Aerowold Citra 8': 'Aeroworld Citra 8', BSD: 'BSD (Nusaloka)', 'Sttudio Renang - Karawang': 'Karawang' };
-const KOMP_COLOR = '#d9442b';
-const BRAND_COLORS = ['#d9442b', '#334155', '#92400e', '#0e7490', '#9d174d', '#4d7c0f', '#7b2cbf', '#b45309'];
+const KOMP_COLOR = '#c8523b';
+const BRAND_COLORS = ['#c8523b', '#475569', '#9a5a2c', '#1c7c94', '#9e3864', '#507d2a', '#6e45a3', '#a86523'];
 const KOMP_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1plqm0d-1sBAig0pzL3PG7jdanmrjSqggSCYcW06aEYQ/edit';
 const BULAN_PJG = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
